@@ -1,0 +1,7 @@
+JANGOL STORM: TECHNICAL MANUAL
+
+1. Engine: Gillespie SSA
+2. Parameters: k (Rate), n (Initial), t (Duration)
+3. Compliance: SDG 12 & 9
+
+Technical Support: Cyrus Sifa (Jangol Systems)
