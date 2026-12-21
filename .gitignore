@@ -1,0 +1,20 @@
+# secrets and local config
+.env
+*.key
+license.key
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# build output and logs
+build/
+dist/
+*.spec
+*.log
+trace_log.txt
+
+# local tooling
+.dotnet/
