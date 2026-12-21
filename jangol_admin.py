@@ -1,19 +1,29 @@
-Set-Content -Path "jangol_admin.py" -Value 'import hashlib
+﻿import hashlib
+import hmac
+import os
+
 import streamlit as st
 
-def generate_key(user_info):
-    # A "Secret Salt" that only Cyrus Sifa knows
-    secret_salt = "JANGOL_STORM_2026_SECURE"
-    raw_string = f"{user_info}{secret_salt}"
-    # Generate a unique hash and take the first 12 characters
-    unique_hash = hashlib.sha256(raw_string.encode()).hexdigest().upper()
-    return f"STORM-{unique_hash[:4]}-{unique_hash[4:8]}-{unique_hash[8:12]}"
+
+def _salt() -> bytes:
+    value = os.environ.get("JANGOL_SALT")
+    if not value:
+        raise RuntimeError("Set the JANGOL_SALT environment variable first.")
+    return value.encode()
+
+
+def generate_key(user_info: str) -> str:
+    digest = hmac.new(_salt(), user_info.strip().lower().encode(), hashlib.sha256).hexdigest().upper()
+    return f"STORM-{digest[:4]}-{digest[4:8]}-{digest[8:12]}"
+
 
 st.title("JANGOL: License Key Generator")
 user = st.text_input("Enter Client Name or Email:")
 
 if st.button("Generate License"):
-    key = generate_key(user)
-    st.success(f"Generated Key for {user}:")
-    st.code(key)
-    st.warning("Save this in your Client Ledger immediately!")'
+    if not user.strip():
+        st.error("Enter a client name or email.")
+    else:
+        st.success(f"Generated Key for {user}:")
+        st.code(generate_key(user))
+        st.warning("Save this in your Client Ledger immediately!")
