@@ -1,13 +1,25 @@
+import hmac
+import os
 import streamlit as st
 import pandas as pd
+
+ACCESS_KEY = os.environ.get("STORM_ACCESS_KEY", "")
+
+
+def access_granted(code: str) -> bool:
+    """True only if STORM_ACCESS_KEY is configured and matches (constant-time compare)."""
+    return bool(ACCESS_KEY) and hmac.compare_digest(code.encode(), ACCESS_KEY.encode())
+
 
 st.set_page_config(page_title="Company X | Logistics Optimizer", layout="wide")
 
 # --- PRIVATE ACCESS LOCK ---
 access_key = st.sidebar.text_input("Enter License Key", type="password")
-if access_key != "KE-LOG-2026":
+if not access_granted(access_key):
     st.title("🔒 Company X: Logistics Security")
     st.warning("Please enter your Logistics License Key.")
+    if not ACCESS_KEY:
+        st.caption("Server note: STORM_ACCESS_KEY is not set, so the optimizer stays locked.")
     st.stop()
 
 st.title("🚛 Company X: Dynamic Freight Optimizer")
